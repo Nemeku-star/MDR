@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <title>Мой Дневник — Локальный архив</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Верхняя панель -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <span class="brand-dot"></span>
+        <h1>MyDiary Local</h1>
+        <div id="app-stats-summary" class="stats-pill">0 записей · 0 слов</div>
+      </div>
+
+      <div class="topbar-actions">
+        <input type="file" id="file-input" accept=".txt" multiple hidden>
+        <button id="btn-import" class="btn btn-primary" type="button">
+          Импорт .txt
+        </button>
+        <button id="btn-clear-db" class="btn btn-danger-ghost" type="button" title="Удалить все записи из браузера">
+          Очистить базу
+        </button>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <!-- Боковое меню навигации -->
+      <aside class="sidebar">
+        <nav class="sidebar-nav" aria-label="Разделы приложения">
+          <button class="nav-btn active" data-tab="feed" type="button">
+            <span class="nav-icon">📖</span>
+            <span class="nav-label">Лента</span>
+          </button>
+          <button class="nav-btn" data-tab="stats" type="button">
+            <span class="nav-icon">📊</span>
+            <span class="nav-label">Статистика</span>
+          </button>
+          <button class="nav-btn" data-tab="archive" type="button">
+            <span class="nav-icon">🗂️</span>
+            <span class="nav-label">Архив Старого</span>
+          </button>
+          <button class="nav-btn" data-tab="editor" type="button">
+            <span class="nav-icon">✍️</span>
+            <span class="nav-label">Новая запись</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="hint-box">
+            Перетащи <code>.txt</code> из MyDiary в любое место окна для импорта.
+          </div>
+        </div>
+      </aside>
+
+      <!-- Основная область вкладок -->
+      <main class="main-stage">
+        <!-- ВКЛАДКА 1: Лента (активна на Этапе 1) -->
+        <section id="tab-feed" class="tab-panel active">
+          <div class="feed-layout">
+            <!-- Список записей и фильтры -->
+            <div class="feed-list-pane">
+              <div class="feed-controls">
+                <div class="search-wrap">
+                  <input
+                    type="text"
+                    id="search-input"
+                    class="input-control"
+                    placeholder="Поиск по записям..."
+                    autocomplete="off"
+                  >
+                  <button id="btn-clear-search" class="clear-search-btn hidden" type="button" title="Очистить поиск">
+                    ✕
+                  </button>
+                </div>
+
+                <div class="filter-row">
+                  <select id="year-filter" class="select-control" aria-label="Фильтр по году">
+                    <option value="all">Все годы</option>
+                  </select>
+                  <span id="list-counter" class="list-counter">Показано: 0</span>
+                </div>
+              </div>
+
+              <div id="entry-list" class="entry-list">
+                <!-- Карточки записей рендерятся через app.js -->
+              </div>
+            </div>
+
+            <!-- Область чтения -->
+            <div class="feed-reader-pane">
+              <div id="reader-empty" class="empty-state">
+                <div class="empty-icon">📘</div>
+                <h2>Здесь пока тихо</h2>
+                <p>Нажми <strong>«Импорт .txt»</strong> сверху или просто перетащи файлы экспорта MyDiary прямо в это окно.</p>
+              </div>
+
+              <article id="reader-content" class="reader-article hidden">
+                <div class="reader-header">
+                  <div class="reader-meta">
+                    <time id="reader-date" class="reader-date"></time>
+                    <span id="reader-words" class="reader-words"></span>
+                  </div>
+
+                  <div class="reader-nav">
+                    <button id="btn-prev-entry" class="btn btn-secondary btn-sm" type="button" title="Выше по списку (новее)">
+                      ← Предыдущая
+                    </button>
+                    <button id="btn-next-entry" class="btn btn-secondary btn-sm" type="button" title="Ниже по списку (старше)">
+                      Следующая →
+                    </button>
+                  </div>
+                </div>
+
+                <h2 id="reader-title" class="reader-title"></h2>
+                <div id="reader-body" class="reader-body"></div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ВКЛАДКА 2: Статистика (заглушка для stats.js — Этап 2) -->
+        <section id="tab-stats" class="tab-panel">
+          <div class="placeholder-card">
+            <div class="empty-icon">📊</div>
+            <h2>Статистика и ачивки</h2>
+            <p>Модуль <code>stats.js</code> будет подключён на Этапе 2. Здесь появятся графики по месяцам, тепловая карта, трекер слов и система достижений.</p>
+          </div>
+        </section>
+
+        <!-- ВКЛАДКА 3: Архив Старого (заглушка для archive.js — Этап 3) -->
+        <section id="tab-archive" class="tab-panel">
+          <div class="placeholder-card">
+            <div class="empty-icon">🗂️</div>
+            <h2>Архив Старого</h2>
+            <p>Модуль <code>archive.js</code> будет подключён на Этапе 3. Здесь появятся воспоминания «В этот день год назад», таймлайн по людям и поиск забытых обещаний.</p>
+          </div>
+        </section>
+
+        <!-- ВКЛАДКА 4: Новая запись (заглушка для editor.js — Этап 4) -->
+        <section id="tab-editor" class="tab-panel">
+          <div class="placeholder-card">
+            <div class="empty-icon">✍️</div>
+            <h2>Редактор и Сценарная комната</h2>
+            <p>Модуль <code>editor.js</code> будет подключён на Этапе 4. Здесь появятся режим пунктиков, теги субличностей, вставка картинок и экспорт бэкапа.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Оверлей для Drag-and-Drop -->
+  <div id="drop-overlay" class="drop-overlay hidden">
+    <div class="drop-overlay-box">
+      <div class="drop-icon">📥</div>
+      <h2>Отпусти файлы .txt здесь</h2>
+      <p>Можно загружать сразу несколько файлов — дубликаты отфильтруются автоматически</p>
+    </div>
+  </div>
+
+  <!-- Всплывающие уведомления -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ===================================================================== -->
+  <!-- ПОДКЛЮЧЕНИЕ СКРИПТОВ (без type="module", чтобы работало через file://) -->
+  <!-- ===================================================================== -->
+  <script src="app.js"></script>
+  <!-- Будущие модули подключаются строго ПОСЛЕ app.js: -->
+<script src="stats.js"></script> 
+<script src="archive.js"></script> 
+<script src="editor.js"></script>
+<script src="themes.js"></script>
+<script src="themes_plus.js"></script>
+<script src="mobile.js"></script>
+<script src="sync.js"></script>
+</body>
+</html>
