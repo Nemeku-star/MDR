@@ -98,8 +98,24 @@
     return { owner: '', repo: 'mydiary-data', token: '', syncSettings: true, lastSync: '' };
   }
 
+function publishCfgToSw(cfg) {
+    if (location.protocol === 'file:' || typeof caches === 'undefined') return;
+    if (!cfg || !cfg.owner || !cfg.repo || !cfg.token) return;
+    try {
+      const cfgUrl = new URL('./__sync_cfg__', location.href).href;
+      caches.open('mydiary-sync-cfg-v1').then((cache) => {
+        cache.put(cfgUrl, new Response(JSON.stringify({
+          owner: cfg.owner,
+          repo: cfg.repo,
+          token: cfg.token
+        }), { headers: { 'Content-Type': 'application/json' } }));
+      }).catch(() => {});
+    } catch (e) {}
+  }
+
   function saveCfg(cfg) {
     try { localStorage.setItem(LS_SYNC_CFG, JSON.stringify(cfg)); } catch (e) {}
+    publishCfgToSw(cfg);
   }
 
   // Безопасная кодировка UTF-8 <-> Base64 для кириллицы, эмодзи и больших файлов
@@ -432,10 +448,12 @@
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
+      publishCfgToSw(loadCfg());
       createSyncUI();
       setTimeout(createSyncUI, 300);
     });
   } else {
+    publishCfgToSw(loadCfg());
     createSyncUI();
     setTimeout(createSyncUI, 300);
   }
